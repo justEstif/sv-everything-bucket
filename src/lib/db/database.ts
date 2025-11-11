@@ -9,6 +9,9 @@ class Database extends Dexie {
 		this.version(1).stores({
 			notes: '++id, content, createdAt, updatedAt, type'
 		});
+		this.version(2).stores({
+			notes: '++id, content, createdAt, updatedAt, type'
+		});
 	}
 }
 

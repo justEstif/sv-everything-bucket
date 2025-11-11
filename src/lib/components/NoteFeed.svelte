@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { getAllNotes, deleteNote } from '../db/notes';
 	import type { Note } from '../types/note';
+	import LinkPreview from './LinkPreview.svelte';
+	import CodeBlock from './CodeBlock.svelte';
+	import ImageDisplay from './ImageDisplay.svelte';
 
 	let notes = $state<Note[]>([]);
 	let isLoading = $state(true);
@@ -86,7 +89,26 @@
 					<div class="card-body">
 						<div class="flex justify-between items-start">
 							<div class="flex-1">
-								<p class="whitespace-pre-wrap break-words">{note.content}</p>
+								{#if note.type === 'link' && note.linkMetadata}
+									<LinkPreview metadata={note.linkMetadata} />
+									{#if note.content && note.content !== note.linkMetadata.url}
+										<p class="text-sm mt-2 whitespace-pre-wrap break-words">
+											{note.content}
+										</p>
+									{/if}
+								{:else if note.type === 'code'}
+									<CodeBlock code={note.content} language={note.codeMetadata?.language} />
+								{:else if note.type === 'image' && note.imageData}
+									<ImageDisplay imageData={note.imageData} />
+									{#if note.content}
+										<p class="text-sm mt-2 whitespace-pre-wrap break-words">
+											{note.content}
+										</p>
+									{/if}
+								{:else}
+									<!-- Text note -->
+									<p class="whitespace-pre-wrap break-words">{note.content}</p>
+								{/if}
 								<p class="text-xs text-gray-500 mt-2">
 									{formatDate(note.createdAt)}
 								</p>

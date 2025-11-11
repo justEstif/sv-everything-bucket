@@ -71,8 +71,11 @@ Build a Progressive Web App (PWA) that allows users to quickly capture and organ
 **Goal**: Support multiple content formats
 
 - [ ] Detect and parse URLs from input
+    - valibot?
 - [ ] Fetch and display link metadata (title, description, favicon)
 - [ ] Code snippet detection and syntax highlighting
+    - what if we support markdown input?
+    - https://daisyui.com/components/mockup-code/
 - [ ] Image upload via drag-and-drop
 - [ ] Image paste from clipboard
 - [ ] Image storage and thumbnail generation

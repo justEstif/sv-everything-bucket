@@ -1,13 +1,24 @@
 import { db } from './database';
-import type { Note } from '../types/note';
+import type { Note, LinkMetadata, ImageData, ProcessedImage } from '../types/note';
 
-export async function createNote(content: string, type: Note['type'] = 'text'): Promise<Note> {
+export async function createNote(
+	content: string,
+	type: Note['type'] = 'text',
+	metadata?: {
+		linkMetadata?: LinkMetadata;
+		imageData?: ImageData;
+		codeMetadata?: { language?: string; filename?: string };
+	}
+): Promise<Note> {
 	const now = new Date();
 	const note: Omit<Note, 'id'> = {
 		content: content.trim(),
 		createdAt: now,
 		updatedAt: now,
-		type
+		type,
+		...(metadata?.linkMetadata && { linkMetadata: metadata.linkMetadata }),
+		...(metadata?.imageData && { imageData: metadata.imageData }),
+		...(metadata?.codeMetadata && { codeMetadata: metadata.codeMetadata })
 	};
 
 	try {
@@ -17,6 +28,54 @@ export async function createNote(content: string, type: Note['type'] = 'text'): 
 		console.error('Error creating note:', error);
 		throw new Error('Failed to create note');
 	}
+}
+
+export async function createNoteWithImage(
+	imageData: ProcessedImage,
+	caption?: string
+): Promise<Note> {
+	const now = new Date();
+	const note: Omit<Note, 'id'> = {
+		content: caption || '',
+		createdAt: now,
+		updatedAt: now,
+		type: 'image',
+		imageData: {
+			blob: imageData.original,
+			thumbnail: imageData.thumbnail,
+			mimeType: imageData.mimeType,
+			width: imageData.width,
+			height: imageData.height
+		}
+	};
+
+	try {
+		const id = await db.notes.add(note as Note);
+		return { ...note, id } as Note;
+	} catch (error) {
+		console.error('Error creating image note:', error);
+		throw new Error('Failed to create image note');
+	}
+}
+
+export async function createNoteWithLink(
+	url: string,
+	metadata?: LinkMetadata,
+	note?: string
+): Promise<Note> {
+	return createNote(note || url, 'link', {
+		linkMetadata: metadata || { url }
+	});
+}
+
+export async function createNoteWithCode(
+	code: string,
+	language?: string,
+	note?: string
+): Promise<Note> {
+	return createNote(note || code, 'code', {
+		codeMetadata: { language }
+	});
 }
 
 export async function getAllNotes(): Promise<Note[]> {
